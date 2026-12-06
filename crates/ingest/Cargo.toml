@@ -22,7 +22,7 @@ path = "src/main.rs"
 sui-indexer-store = { path = "../store" }
 # Mysten's official Rust SDK (sui-rust-sdk): native gRPC client for LedgerService.ListEvents /
 # GetServiceInfo. Pinned exactly: 0.x releases change the generated API.
-sui-rpc = { version = "=0.4.0", default-features = false }
+sui-rpc = { version = "=0.5.0", default-features = false }
 tonic = { version = "=0.14.9", default-features = false }
 prost-types = "=0.14.6"
 # The runtime (one thread), base64 for the cursors, base58 for chain identifiers and JSON for the node's event rendering.
