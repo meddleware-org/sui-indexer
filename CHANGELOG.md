@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.25] - 2026-12-10
+
+- `Cargo.lock`: `serde_json` 1.0.157 (RUSTSEC-2026-0649, 0650 and 0659: untrusted JSON could overflow the stack) and `serde` 1.0.230 (1.0.229 was yanked). No behaviour change.
+
 ## [0.0.24] - 2026-12-06
 
 - `sui-rpc` and `sui-sdk-types` 0.4.0 → 0.5.0 (Sui 1.85.2's gRPC client; `tonic` 0.14.9 and `prost-types` 0.14.6 unchanged). No source change was needed: fmt, clippy `-D warnings` and every test pass, including the real-PostgreSQL suite over TLS (45 + 41 + 66 tests) and the local `LedgerService` stub.

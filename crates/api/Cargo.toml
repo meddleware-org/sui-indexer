@@ -29,8 +29,8 @@ http-body-util = "=0.1.5"
 bytes = "=1.12.2"
 tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "time", "signal", "sync"] }
 # JSON for the response bodies and base64 for the BCS bytes in them.
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
 base64 = "=0.23.1"
 
 # Used by the tests only: a real database harness, fixtures and a property-test library.

@@ -22,5 +22,5 @@ path = "src/main.rs"
 [dependencies]
 # The store's `testing` feature provides the throwaway-database harness the fixtures seed.
 sui-indexer-store = { path = "../store", features = ["testing"] }
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
 tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "time"] }
