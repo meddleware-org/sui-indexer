@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.25] - 2026-12-10
 
+- The runtime base is the distroless `cc-debian13:nonroot` rebuild `sha256:14722696…` (glibc 2.41-12+deb13u6): it fixes CVE-2026-136270 in `libc6`, which the image scan refused in the previous base.
 - `Cargo.lock`: `serde_json` 1.0.157 (RUSTSEC-2026-0649, 0650 and 0659: untrusted JSON could overflow the stack) and `serde` 1.0.230 (1.0.229 was yanked). No behaviour change.
 
 ## [0.0.24] - 2026-12-06
