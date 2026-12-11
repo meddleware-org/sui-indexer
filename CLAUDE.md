@@ -35,7 +35,7 @@ A read-indexer for display data. See [README.md](README.md) for the API and conf
   | `SealedContentPublished` (`SealedContentPublished`) | yes | — |
 
   - **Verified live (testnet, read-only gRPC, 2026-10-19):** `GateCreatedEvent`, `AccessMintedEvent`
-    and `AccessConsumedEvent` of `access_gate` `0xd7ddaa94…` (current) and the earlier `0xa55789d7…` and
+    and `AccessConsumedEvent` of `access_gate` `0xd7ddaa94…` (current at the time of that read; `0xde8318d6…` since the 2026-12-11 republish) and the earlier `0xa55789d7…` and
     `0x1a81ca17…` (archive): 19 events, every one the node still serves. The JSON-derived columns matched
     the 0.0.11 path (the client parsers on the BCS) on 19/19. No `SealedContentPublished`,
     `AccessBurned`, `GateFrozen`, `GateMadeFree` or `PlatformConfigUpdated` event exists on testnet for

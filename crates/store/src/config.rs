@@ -29,8 +29,8 @@ pub struct Deployment {
 /// Keep in step with them: a new deployment there is a new default here.
 pub const DEPLOYMENTS: &[Deployment] = &[Deployment {
     network: "testnet",
-    access_gate_original_id: "0xd7ddaa94b74330979b2b618fc81206d160a264f1c9ca148a77fa2144301388c9",
-    seal_original_id: "0x0c8f73490b14836e6a7a724fb46b242cb061d04a5f193fd637159997f8a1773d",
+    access_gate_original_id: "0xde8318d68e0b61c07fc7f5313819243a4f6a1354f73448ab87247a34e91c2b93",
+    seal_original_id: "0x6fb041eda0ee9dab2bfa167c36c1b1a5917063648951db6ab6c82445b3054c67",
 }];
 
 /// The public Mysten full node of each network (`GRPC_URL` default).
