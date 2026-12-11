@@ -616,7 +616,12 @@ async fn before_the_ingester_migrates_everything_but_options_is_503_and_the_api_
         let path = url.replace("/0xa/", &format!("/{}/", full_a()));
         let r = handle(&ctx, &req("GET", &path, None)).await.unwrap();
         assert_eq!((r.status, r.header("Cache-Control")), (503, Some("no-store")), "{url}");
-        assert_eq!(r.body, r#"{"error":"index not created yet"}"#);
+        // The problem document, with the older `error` member kept.
+        assert_eq!(
+            (body(&r)["error"].as_str(), body(&r)["status"].as_u64()),
+            (Some("index not created yet"), Some(503)),
+            "{url}"
+        );
     }
     // The API's role cannot create the schema, and did not try to: nothing exists.
     let none: Option<String> =
@@ -648,7 +653,10 @@ async fn a_database_that_cannot_be_reached_is_503_database_unavailable_and_recov
     tokio::time::sleep(std::time::Duration::from_millis(200)).await;
     let down = s.get("/v1/testnet/coverage").await;
     assert_eq!((down.status, down.header("Cache-Control")), (503, Some("no-store")));
-    assert_eq!(down.body, r#"{"error":"database unavailable"}"#);
+    assert_eq!(
+        (body(&down)["error"].as_str(), body(&down)["detail"].as_str()),
+        (Some("database unavailable"), Some("database unavailable"))
+    );
     let ready = s.get("/readyz").await;
     assert_eq!((ready.status, ready.body.as_str()), (503, r#"{"ok":false,"error":"database unavailable"}"#));
     let health = s.get("/healthz").await;

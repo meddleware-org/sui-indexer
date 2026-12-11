@@ -1770,6 +1770,7 @@ apart from F34 (compared with comment lines stripped). The image build, the smok
 
 | Standard | Where | Evidence |
 | --- | --- | --- |
+| Problem details for HTTP APIs, RFC 9457: every error is `application/problem+json` (`type` `about:blank`, `title`, `status`, `detail`) and keeps the members the API sent before as extensions (workspace decision D178, 2026-12-11) | `crates/api/src/handler.rs` (`error_response`, `problem`) | the problem assertions in `crates/api/src/tests.rs` |
 | HTTP semantics, RFC 9110: GET, HEAD and OPTIONS, `405` with `Allow`, `304` for a matching `If-None-Match` (weak comparison, a list or `*`), `Retry-After` | `handler.rs` | the handler tests (`revalidates_with_weak_listed_or_wildcard_if_none_match`, `rate_limits_per_client_ip…`) |
 | Cache-Control `immutable`, RFC 8246: older pages never change | `handler.rs` `IMMUTABLE` | `serves_older_pages_as_immutable…` |
 | `429 Too Many Requests`, RFC 6585 | `handler.rs` | the rate-limit test |
