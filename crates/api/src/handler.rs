@@ -169,17 +169,57 @@ fn json(status: u16, body: &impl Serialize, extra: Vec<(&'static str, String)>) 
     ApiResponse { status, headers, body: serde_json::to_string(body).expect("response serialises") }
 }
 
-/// The JSON shape of an error answer: an object with one `error` field.
+/// The JSON shape of an error answer: an RFC 9457 problem document (`type` `about:blank`, `title` the status phrase, `status`, `detail` the message)
+/// that also carries `error`, the same message, which every client has read since the first release (workspace decision D178).
 #[derive(Serialize)]
 struct ErrorBody<'a> {
-    /// The error message.
+    /// The problem type: always `about:blank`, so the HTTP status says what kind of problem it is (RFC 9457 section 4.2.1).
+    #[serde(rename = "type")]
+    kind: &'static str,
+    /// The HTTP status phrase, as RFC 9457 requires for `about:blank`.
+    title: &'static str,
+    /// The HTTP status code.
+    status: u16,
+    /// The message for the person.
+    detail: &'a str,
+    /// The same message, under the member older clients read.
     error: &'a str,
+}
+
+/// The status phrase for the statuses this API answers errors with.
+fn reason(status: u16) -> &'static str {
+    match status {
+        400 => "Bad Request",
+        404 => "Not Found",
+        405 => "Method Not Allowed",
+        410 => "Gone",
+        429 => "Too Many Requests",
+        503 => "Service Unavailable",
+        _ => "Internal Server Error",
+    }
 }
 
 /// The answer for an error: a 404 may be cached for a minute (the path will not appear), every other error is not stored.
 fn error_response(e: &HttpError) -> ApiResponse {
     let cache = if e.status == 404 { "public, max-age=60" } else { "no-store" };
-    json(e.status, &ErrorBody { error: &e.message }, vec![("Cache-Control", cache.into())])
+    problem(e, vec![("Cache-Control", cache.into())])
+}
+
+/// A problem document for an error, with any extra headers (an `Allow` or `Retry-After`, the cache policy).
+fn problem(e: &HttpError, extra: Vec<(&'static str, String)>) -> ApiResponse {
+    let body = ErrorBody {
+        kind: "about:blank",
+        title: reason(e.status),
+        status: e.status,
+        detail: &e.message,
+        error: &e.message,
+    };
+    let mut r = json(e.status, &body, extra);
+    // A problem document has its own media type (RFC 9457 section 6.1), replacing the JSON one `json` set.
+    for h in r.headers.iter_mut().filter(|(k, _)| k.eq_ignore_ascii_case("content-type")) {
+        h.1 = "application/problem+json; charset=utf-8".into();
+    }
+    r
 }
 
 /// Refuse a query parameter the route does not take, so a misspelt filter is a 400 and not silently ignored.
@@ -629,7 +669,7 @@ pub async fn handle(ctx: &ApiContext, req: &ApiRequest<'_>) -> Result<ApiRespons
         return Ok(ApiResponse { status: 204, headers, body: String::new() });
     }
     if req.method != "GET" && req.method != "HEAD" {
-        return Ok(json(405, &ErrorBody { error: "method not allowed" }, vec![("Allow", "GET, HEAD, OPTIONS".into())]));
+        return Ok(problem(&HttpError::new(405, "method not allowed"), vec![("Allow", "GET, HEAD, OPTIONS".into())]));
     }
     // `new URL(target, base)`: a target that is not an absolute path (`*`) resolves against `/`.
     let pathname =
@@ -644,9 +684,8 @@ pub async fn handle(ctx: &ApiContext, req: &ApiRequest<'_>) -> Result<ApiRespons
         let mut limiter = ctx.limiter.lock().unwrap_or_else(|e| e.into_inner());
         if !limiter.take(&client, now) {
             let retry = limiter.retry_after(&client).max(1);
-            return Ok(json(
-                429,
-                &ErrorBody { error: "rate limited" },
+            return Ok(problem(
+                &HttpError::new(429, "rate limited"),
                 vec![("Retry-After", retry.to_string()), ("Cache-Control", "no-store".into())],
             ));
         }

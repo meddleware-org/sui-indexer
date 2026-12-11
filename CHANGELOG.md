@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.27] - 2026-12-11
+
+- Every API error is an RFC 9457 problem document (`application/problem+json`: `type` `about:blank`, `title`, `status`, `detail`); `error` stays as an extension member with the same message, so every client keeps working (workspace decision D178). The 405 and 429 answers use it too.
+
 ## [0.0.26] - 2026-12-11
 
 - The testnet defaults follow the republished packages (FU-0244): `access_gate` `0xde8318d6…2b93` and `sealed_storage` `0x6fb041ed…4c67`. Set `ACCESS_GATE_ORIGINAL_ID` and `SEAL_ORIGINAL_ID` to keep the earlier packages indexed; their events already in the database stay.

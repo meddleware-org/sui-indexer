@@ -219,6 +219,14 @@ async fn validates_strictly() {
     let r = s.get("/v1/mainnet/access-gate/events").await;
     assert_eq!((r.status, body(&r)["error"].as_str().unwrap()), (404, "this indexer serves testnet only"));
     assert_eq!(r.header("Cache-Control"), Some("public, max-age=60"));
+    // An error is an RFC 9457 problem document that also keeps the older `error` member.
+    assert_eq!(r.header("Content-Type"), Some("application/problem+json; charset=utf-8"));
+    let v = body(&r);
+    assert_eq!(
+        (v["type"].as_str(), v["title"].as_str(), v["status"].as_u64()),
+        (Some("about:blank"), Some("Not Found"), Some(404))
+    );
+    assert_eq!(v["detail"], v["error"]);
     for url in ["/v1/testnet/nothing", "/", "/v2/testnet/coverage", "/v1/testnet", "/v1/testnet/gates/0xa/other"] {
         let r = s.get(url).await;
         assert_eq!((r.status, body(&r)["error"].as_str().unwrap()), (404, "not found"), "{url}");
