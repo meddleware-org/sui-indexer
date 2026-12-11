@@ -17,16 +17,16 @@ workspace = true
 [dependencies]
 # PostgreSQL client: tokio-postgres (no ORM), a deadpool pool for the API, TLS by rustls (the provider
 # the gRPC client already uses: ring), `verify-full` only.
-tokio-postgres = { version = "=0.7.18", default-features = false, features = ["runtime"] }
+tokio-postgres = { version = "=0.7.19", default-features = false, features = ["runtime"] }
 deadpool-postgres = { version = "=0.14.2", default-features = false, features = ["rt_tokio_1"] }
 tokio-postgres-rustls = { version = "=0.14.0", default-features = false }
-rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "=0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
 tokio = { version = "=1.54.1", features = ["rt", "time", "sync", "macros"] }
 percent-encoding = "=2.3.2"
 sha2 = "=0.11.3"
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
-getrandom = "=0.4.3"
+getrandom = "=0.4.4"
 
 [features]
 # The per-test database harness (`testdb`), for this crate's tests and the other crates' dev builds.
